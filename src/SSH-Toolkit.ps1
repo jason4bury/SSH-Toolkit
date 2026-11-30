@@ -36,7 +36,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "SSH Toolkit v<version>".
 $script:AppName     = 'SSH Toolkit'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for connecting to and running commands on home machines over SSH'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/SSH-Toolkit'
@@ -157,11 +157,13 @@ $script:Palettes = @{
         Page = '#171B21'; Panel = '#1F252D'; Raised = '#2A313B'; Hover = '#252C35'; Line = '#38414D'; Well = '#11151A'
         Ink = '#E6EAEE'; SoftInk = '#9AA5B1'; Accent = '#2FBF9F'; AccentInk = '#0C1A16'
         Ok = '#5CCB7A'; Warn = '#E5B454'; Bad = '#E36A6A'; Unknown = '#6B7682'
+        ScrollThumb = '#3E4350'; ScrollThumbHover = '#8E95A6'; ScrollThumbDrag = '#A3A9B8'
     }
     Light = [ordered]@{
         Page = '#F3F5F7'; Panel = '#FFFFFF'; Raised = '#E3E8ED'; Hover = '#EDF1F4'; Line = '#C5CDD5'; Well = '#FFFFFF'
         Ink = '#1B2128'; SoftInk = '#56616C'; Accent = '#14876D'; AccentInk = '#FFFFFF'
         Ok = '#23893F'; Warn = '#9A6200'; Bad = '#C23434'; Unknown = '#7D8894'
+        ScrollThumb = '#C9CDD8'; ScrollThumbHover = '#8A90A2'; ScrollThumbDrag = '#5A6072'
     }
 }
 $script:ThemeNames = [ordered]@{ System = 'Follow Windows'; Dark = 'Dark'; Light = 'Light' }
@@ -186,6 +188,75 @@ function Use-Palette {
 }
 
 $script:StyleXaml = @'
+<!-- Slim rounded scrollbar, as in the Home Launcher: a thin handle with no arrow buttons on a
+     clear track. It widens a little while the pointer is over the bar and darkens on hover and drag. -->
+<Style TargetType="ScrollBar">
+    <Setter Property="Background" Value="Transparent"/>
+    <Style.Triggers>
+        <Trigger Property="Orientation" Value="Vertical">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="MinWidth" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" IsTabStop="False"/></Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBar" Width="6" Margin="0,3" CornerRadius="4" HorizontalAlignment="Center" Background="{DynamicResource ScrollThumb}"/>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ScrollBar}}" Value="True"><Setter TargetName="ThumbBar" Property="Width" Value="9"/></DataTrigger>
+                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ThumbBar" Property="Background" Value="{DynamicResource ScrollThumbHover}"/></Trigger>
+                                                    <Trigger Property="IsDragging" Value="True"><Setter TargetName="ThumbBar" Property="Background" Value="{DynamicResource ScrollThumbDrag}"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" IsTabStop="False"/></Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Trigger>
+        <Trigger Property="Orientation" Value="Horizontal">
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="MinHeight" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Opacity="0" Focusable="False" IsTabStop="False"/></Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBar" Height="6" Margin="3,0" CornerRadius="4" VerticalAlignment="Center" Background="{DynamicResource ScrollThumb}"/>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ScrollBar}}" Value="True"><Setter TargetName="ThumbBar" Property="Height" Value="9"/></DataTrigger>
+                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ThumbBar" Property="Background" Value="{DynamicResource ScrollThumbHover}"/></Trigger>
+                                                    <Trigger Property="IsDragging" Value="True"><Setter TargetName="ThumbBar" Property="Background" Value="{DynamicResource ScrollThumbDrag}"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Opacity="0" Focusable="False" IsTabStop="False"/></Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Trigger>
+    </Style.Triggers>
+</Style>
+<!-- The small square where the two scrollbars meet: clear, not light grey. -->
+<Style TargetType="ScrollViewer"><Style.Resources><SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent"/></Style.Resources></Style>
 <Style x:Key="Btn" TargetType="Button">
     <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     <Setter Property="Background" Value="{StaticResource Raised}"/>
