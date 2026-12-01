@@ -36,7 +36,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "SSH Toolkit v<version>".
 $script:AppName     = 'SSH Toolkit'
-$script:AppVersion  = '1.03'
+$script:AppVersion  = '1.04'
 $script:Description = 'PowerShell/WPF tool for connecting to and running commands on home machines over SSH'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/SSH-Toolkit'
@@ -1846,7 +1846,7 @@ function Set-Theme([string]$Name) {
 
 function Initialize-MainWindow {
     $w = New-XamlWindow $script:MainXaml
-    $w.Title = $script:AppName
+    $w.Title = "$script:AppName v$script:AppVersion"
     $script:Window = $w
     $ui = @{}
     foreach ($n in @('LstMachines', 'TxtChecked', 'BtnAdd', 'BtnCheck', 'TxtName', 'TxtState', 'TxtLogin', 'TxtFolder', 'BtnStop', 'BtnClear', 'TxtOutput', 'TxtStatus', 'BtnAbout', 'BtnHelp', 'BtnTheme') + $script:MachineControls) {

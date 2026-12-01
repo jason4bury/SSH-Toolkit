@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.04] - 2026-12-01
+### Changed
+- The title bar shows the version as well as the name ("SSH Toolkit v1.04"), so it is clear which build is running.
+
 ## [1.03] - 2026-11-30
 ### Changed
 - Slim rounded scrollbars, as in the Home Launcher: a thin handle with no arrow buttons that widens a little
