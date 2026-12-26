@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.05] - 2026-12-26
+
+### Fixed
+- If the app can't check whether a machine's host key has changed, it now writes why in its log instead of saying nothing.
+
+### Changed
+- Tidied the code: the few places where the app deliberately lets a small problem pass (for example when Windows has no light/dark setting to read) now say why. Nothing you see changes.
+
 ## [1.04] - 2026-12-01
 ### Changed
 - The title bar shows the version as well as the name ("SSH Toolkit v1.04"), so it is clear which build is running.

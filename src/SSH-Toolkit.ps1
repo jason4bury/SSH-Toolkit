@@ -36,7 +36,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "SSH Toolkit v<version>".
 $script:AppName     = 'SSH Toolkit'
-$script:AppVersion  = '1.04'
+$script:AppVersion  = '1.05'
 $script:Description = 'PowerShell/WPF tool for connecting to and running commands on home machines over SSH'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/SSH-Toolkit'
@@ -174,7 +174,7 @@ function Test-WindowsLightMode {
     try {
         $v = Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name 'AppsUseLightTheme' -ErrorAction Stop
         return ([int]$v -eq 1)
-    } catch { return $false }
+    } catch { return $false }  # no theme setting in the registry: use the dark look
 }
 
 function Use-Palette {
@@ -856,7 +856,7 @@ function Test-HostKey {
         $errTask = $p.StandardError.ReadToEndAsync()
         if (-not $p.WaitForExit(12000)) { try { $p.Kill() } catch { Write-Verbose 'already ended' } }
         if ($errTask.Wait(1000)) { $err = $errTask.Result }
-    } catch { return $true } finally { if ($p) { $p.Dispose() }; try { [Windows.Input.Mouse]::OverrideCursor = $null } catch { Write-Verbose 'no cursor' } }
+    } catch { Write-AppLog "Couldn't check the host key for $($Machine.Name): $($_.Exception.Message)"; return $true } finally { if ($p) { $p.Dispose() }; try { [Windows.Input.Mouse]::OverrideCursor = $null } catch { Write-Verbose 'no cursor' } }
     if ($err -notmatch $script:HostKeyChanged) { return $true }
     Write-AppLog "Host key changed for $($Machine.Name): $($err.Trim())"
     $n = $Machine.Name
