@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.06] - 2026-12-26
+
+### Changed
+- Tidied the code: one more place where the app deliberately lets a small problem pass (the folder picker starting somewhere other than your last folder) now says why. Nothing you see changes.
+
 ## [1.05] - 2026-12-26
 
 ### Fixed

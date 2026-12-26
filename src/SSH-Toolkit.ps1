@@ -36,7 +36,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "SSH Toolkit v<version>".
 $script:AppName     = 'SSH Toolkit'
-$script:AppVersion  = '1.05'
+$script:AppVersion  = '1.06'
 $script:Description = 'PowerShell/WPF tool for connecting to and running commands on home machines over SSH'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/SSH-Toolkit'
@@ -1036,7 +1036,7 @@ namespace SshToolkit {
                 dlg.SetOkButtonLabel(okLabel);
                 if (!string.IsNullOrEmpty(start)) {
                     try { Guid g = typeof(IShellItem).GUID; IShellItem item; SHCreateItemFromParsingName(start, IntPtr.Zero, ref g, out item); dlg.SetFolder(item); }
-                    catch (Exception) { }
+                    catch (Exception) { }  // best effort: the picker opens in its usual folder instead
                 }
                 if (dlg.Show(owner) != 0) { return null; }
                 IShellItem result;
