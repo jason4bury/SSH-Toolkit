@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 - Tidied the code: one more place where the app deliberately lets a small problem pass (the folder picker starting somewhere other than your last folder) now says why. Nothing you see changes.
+- Easier-to-see scrollbars in the light look: the scrollbar handle is darker, so it stands out from the page. The dark look is unchanged.
 
 ## [1.05] - 2026-12-26
 

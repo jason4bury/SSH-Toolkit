@@ -163,7 +163,7 @@ $script:Palettes = @{
         Page = '#F3F5F7'; Panel = '#FFFFFF'; Raised = '#E3E8ED'; Hover = '#EDF1F4'; Line = '#C5CDD5'; Well = '#FFFFFF'
         Ink = '#1B2128'; SoftInk = '#56616C'; Accent = '#14876D'; AccentInk = '#FFFFFF'
         Ok = '#23893F'; Warn = '#9A6200'; Bad = '#C23434'; Unknown = '#7D8894'
-        ScrollThumb = '#C9CDD8'; ScrollThumbHover = '#8A90A2'; ScrollThumbDrag = '#5A6072'
+        ScrollThumb = '#848A9C'; ScrollThumbHover = '#6B7183'; ScrollThumbDrag = '#4F5566'
     }
 }
 $script:ThemeNames = [ordered]@{ System = 'Follow Windows'; Dark = 'Dark'; Light = 'Light' }
