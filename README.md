@@ -24,6 +24,12 @@ SSH Toolkit is a PowerShell/WPF tool that keeps your home machines (a NAS, a Lin
 - **Help**: a **Help** button (or F1) explains every button in a few lines.
 - **Plain-English errors**: "Can't reach NAS", "NAS turned down the sign-in", "this machine's identity has changed" (with a button to forget the old one, for VMs that get a reused address) instead of raw ssh messages.
 
+## 🖼️ Screenshots
+
+![SSH Toolkit with four made-up machines, one answering](docs/screenshots/main.png)
+
+![SSH Toolkit in the dark theme](docs/screenshots/second.png)
+
 ## 📋 Requirements
 
 - Windows 10 or 11.
