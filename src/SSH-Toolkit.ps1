@@ -36,7 +36,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "SSH Toolkit v<version>".
 $script:AppName     = 'SSH Toolkit'
-$script:AppVersion  = '1.06'
+$script:AppVersion  = '1.07'
 $script:Description = 'PowerShell/WPF tool for connecting to and running commands on home machines over SSH'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/SSH-Toolkit'
@@ -457,70 +457,123 @@ function Show-About {
 # ---------------------------------------------------------------------------
 #  Help (Help button or F1)
 # ---------------------------------------------------------------------------
-$script:HelpXaml = @'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="600" Height="640" MinWidth="420" MinHeight="320" ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="13"
-        Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}">
-    <Window.Resources><!--THEME--></Window.Resources>
-    <DockPanel Margin="22,16,22,12">
-        <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" Style="{StaticResource PrimaryBtn}" HorizontalAlignment="Right" Margin="0,12,0,0" IsDefault="True" IsCancel="True"/>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel x:Name="HelpBody" Margin="0,0,10,0"/>
-        </ScrollViewer>
-    </DockPanel>
-</Window>
+$script:HelpText = @'
+=== Getting started
+## Getting started
+- Click Add (bottom left) for each machine: a name, its address and SSH port (usually 22), the user to sign in as and, for Docker, its compose folder.
+- The dot beside each machine is green when its SSH port answers and red when it can't be reached. It's checked when the window opens, every minute and on Check now, and never signs in.
+- Edit changes a machine (for example a VM that got a new address); Remove takes it off the list.
+## First-time key setup
+Commands in the window sign in with an SSH key, never a password. Pick a machine and click Key helper.
+1. Step 1 makes a key on this PC (skip it if the helper says there's one already).
+2. Step 2 copies the key to the selected machine: Run it opens PowerShell, which asks for that machine's password once. Do step 2 once per machine, then click Uptime to check it works.
+
+=== The buttons
+## The buttons
+- Open terminal: an SSH session in a terminal window. Double-clicking a machine does the same.
+- Disk space, Uptime, Docker ps: run on the machine and show the answer in the output box.
+- Restart machine: asks first, then opens a terminal for the sudo password.
+- Pull, Up, Down: Docker Compose in the machine's compose folder. The compose project name (in Edit) is only needed if the stack was started under a name other than the folder's. Down asks first.
+- Send files to it: pick files on this PC, then the folder on the machine to copy them to.
+- Get a file from it: browse the machine's folders (double-click to open one, Up and Home to move around, or type a path and press Enter), pick one or more files and click Get, then choose the folder on this PC. Tick Show hidden files for files like .env.
+- Run a command: type any command that doesn't ask questions and press Enter or Run.
+## When something goes wrong
+- Can't reach a machine: check it's switched on, and its address and port (Edit).
+- Sign-in turned down: the key isn't on that machine yet. Do Key helper step 2 for it.
+- Identity changed: normal after a reinstall, or when a VM gets an address another machine had. If you know that's what happened, click Forget old identity and try again.
+- A command that takes too long is stopped for you; Stop ends one at any time. Anything that asks a question (like sudo) needs Open terminal.
+
+=== More
+## Light and dark
+The Theme button (bottom right) switches between Follow Windows, Dark and Light. Follow Windows uses the light or dark app mode set in Windows Settings > Personalisation > Colours. Your choice is remembered.
+## Where settings live
+Your machines and the log are in %APPDATA%\SSH Toolkit on this PC, never in the program folder, so updating SSH Toolkit doesn't touch them. About shows the exact folder.
 '@
 
-$script:HelpText = @(
-    @('Getting started', @(
-        'Click Add (bottom left) for each machine: a name, its address and SSH port (usually 22), the user to sign in as and, for Docker, its compose folder.',
-        'The dot beside each machine is green when its SSH port answers and red when it can''t be reached. It''s checked when the window opens, every minute and on Check now, and never signs in.',
-        'Edit changes a machine (for example a VM that got a new address); Remove takes it off the list.')),
-    @('First-time key setup', @(
-        'Commands in the window sign in with an SSH key, never a password. Pick a machine and click Key helper.',
-        'Step 1 makes a key on this PC (skip it if the helper says there''s one already).',
-        'Step 2 copies the key to the selected machine: Run it opens PowerShell, which asks for that machine''s password once. Do step 2 once per machine, then click Uptime to check it works.')),
-    @('The buttons', @(
-        'Open terminal: an SSH session in a terminal window. Double-clicking a machine does the same.',
-        'Disk space, Uptime, Docker ps: run on the machine and show the answer in the output box.',
-        'Restart machine: asks first, then opens a terminal for the sudo password.',
-        'Pull, Up, Down: Docker Compose in the machine''s compose folder. The compose project name (in Edit) is only needed if the stack was started under a name other than the folder''s. Down asks first.',
-        'Send files to it: pick files on this PC, then the folder on the machine to copy them to.',
-        'Get a file from it: browse the machine''s folders (double-click to open one, Up and Home to move around, or type a path and press Enter), pick one or more files and click Get, then choose the folder on this PC. Tick Show hidden files for files like .env.',
-        'Run a command: type any command that doesn''t ask questions and press Enter or Run.')),
-    @('When something goes wrong', @(
-        'Can''t reach a machine: check it''s switched on, and its address and port (Edit).',
-        'Sign-in turned down: the key isn''t on that machine yet. Do Key helper step 2 for it.',
-        'Identity changed: normal after a reinstall, or when a VM gets an address another machine had. If you know that''s what happened, click Forget old identity and try again.',
-        'A command that takes too long is stopped for you; Stop ends one at any time. Anything that asks a question (like sudo) needs Open terminal.')),
-    @('Light and dark', @(
-        'The Theme button (bottom right) switches between Follow Windows, Dark and Light. Follow Windows uses the light or dark app mode set in Windows Settings > Personalisation > Colours. Your choice is remembered.')),
-    @('Where settings live', @(
-        'Your machines and the log are in %APPDATA%\SSH Toolkit on this PC, never in the program folder, so updating SSH Toolkit doesn''t touch them. About shows the exact folder.'))
-)
-
 function Show-Help {
-    $w = New-XamlWindow $script:HelpXaml $script:Window
-    $w.Title = "$script:AppName help"
-    $body = $w.FindName('HelpBody')
-    $first = $true
-    foreach ($section in $script:HelpText) {
-        $h = New-Object Windows.Controls.TextBlock
-        $h.Text = $section[0].ToUpper()
-        $h.Style = $w.FindResource('Heading')
-        if ($first) { $h.Margin = '0,0,0,6'; $first = $false }
-        [void]$body.Children.Add($h)
-        foreach ($para in $section[1]) {
-            $t = New-Object Windows.Controls.TextBlock
-            $t.Text = $para
-            $t.TextWrapping = 'Wrap'
-            $t.LineHeight = 19
-            $t.Margin = '0,0,0,6'
-            [void]$body.Children.Add($t)
-        }
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. Lines starting > are shown as a box to copy from. #>
+    param([string]$Topic = 'Getting started')
+    $x = @'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner" UseLayoutRounding="True"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}">
+  <Window.Resources><!--THEME--></Window.Resources>
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
+    <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" Style="{StaticResource Btn}" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
+    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
+  </DockPanel>
+</Window>
+'@
+    $w = New-XamlWindow $x $script:Window
+    $w.Title = "$script:AppName Help"
+    $pages = [ordered]@{}
+    $name = ''
+    foreach ($line in ($script:HelpText -split "`r?`n")) {
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('PrimaryBtn') } else { $b.Style = $st.Window.FindResource('Btn') }
+        }
+        $fgp = [Windows.Controls.TextBlock]::ForegroundProperty
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        $code = $null
+        foreach ($line in $st.Pages[$Page]) {
+            if ($line -match '^> ?(.*)$') {
+                if ($code) { $code.Text += "`n" + $Matches[1] }
+                else {
+                    $code = New-Object Windows.Controls.TextBox
+                    $code.Text = $Matches[1]; $code.IsReadOnly = $true; $code.FontFamily = 'Consolas'; $code.FontSize = 13; $code.Margin = '6,4,0,10'; $code.Padding = '8,6'
+                    [void]$hostPanel.Children.Add($code)
+                }
+                continue
+            }
+            $code = $null
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.SetResourceReference($fgp, 'Accent'); $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.SetResourceReference($fgp, 'Accent'); $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
